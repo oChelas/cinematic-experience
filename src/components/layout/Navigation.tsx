@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Magnetic } from '@/components/ui/Magnetic'
+import { AuthModal } from '@/components/ui/AuthModal'
+import { useAuth } from '@/context/AuthContext'
 import Link from 'next/link'
 
 const NAV_LINKS = [
@@ -13,6 +15,8 @@ const NAV_LINKS = [
 
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
+  const [showAuth, setShowAuth] = useState(false)
+  const { user, logout } = useAuth()
 
   // Halt scroll functionality globally while the massive overlay is open
   useEffect(() => {
@@ -75,6 +79,32 @@ export function Navigation() {
               ))}
             </div>
             
+            {/* Native Auth Button Injection */}
+            <div className="overflow-hidden mt-8 md:mt-12">
+              <motion.div
+                initial={{ y: '100%' }}
+                animate={{ y: '0%' }}
+                exit={{ y: '100%' }}
+                transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1], delay: 0.1 * NAV_LINKS.length }}
+              >
+                {user ? (
+                  <button 
+                    onClick={() => { logout(); setIsOpen(false) }}
+                    className="text-3xl md:text-5xl font-bold tracking-tighter text-[#C1A892] hover:text-white transition-colors inline-block pb-2"
+                  >
+                    Disconnect [{user.name}]
+                  </button>
+                ) : (
+                  <button 
+                    onClick={() => setShowAuth(true)}
+                    className="text-3xl md:text-5xl font-bold tracking-tighter text-[#C1A892] hover:text-white transition-colors inline-block pb-2"
+                  >
+                    Access Hub
+                  </button>
+                )}
+              </motion.div>
+            </div>
+            
             {/* Social Footers */}
             <motion.div 
               initial={{ opacity: 0 }}
@@ -88,6 +118,10 @@ export function Navigation() {
             </motion.div>
           </motion.div>
         )}
+      </AnimatePresence>
+      {/* Auth Modal Portal */}
+      <AnimatePresence>
+        {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
       </AnimatePresence>
     </>
   )

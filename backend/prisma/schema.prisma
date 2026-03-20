@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         Role         @default(USER)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  occurrences  Occurrence[]
+  reviews      Review[]
+}
+
+model Station {
+  id          String   @id @default(uuid())
+  name        String
+  city        String
+  latitude    Float
+  longitude   Float
+  status      StationStatus @default(OPERATIONAL)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  routesFrom  Route[]  @relation("OriginStation")
+  routesTo    Route[]  @relation("DestinationStation")
+  occurrences Occurrence[]
+  reviews     Review[]
+}
+
+model Route {
+  id              String   @id @default(uuid())
+  originId        String
+  destinationId   String
+  distanceKm      Float
+  estimatedTimeMin Int
+
+  origin          Station  @relation("OriginStation", fields: [originId], references: [id])
+  destination     Station  @relation("DestinationStation", fields: [destinationId], references: [id])
+  
+  schedules       Schedule[]
+  occurrences     Occurrence[]
+  reviews         Review[]
+}
+
+model Schedule {
+  id            String   @id @default(uuid())
+  routeId       String
+  trainName     String
+  departureTime DateTime
+  arrivalTime   DateTime
+  status        ScheduleStatus @default(ON_TIME)
+
+  route         Route    @relation(fields: [routeId], references: [id])
+}
+
+model Occurrence {
+  id          String   @id @default(uuid())
+  userId      String
+  stationId   String?
+  routeId     String?
+  type        OccurrenceType
+  description String
+  status      OccurrenceStatus @default(OPEN)
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id])
+  station     Station? @relation(fields: [stationId], references: [id])
+  route       Route?   @relation(fields: [routeId], references: [id])
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  userId      String
+  stationId   String?
+  routeId     String?
+  rating      Int      // 1 to 5
+  comment     String
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id])
+  station     Station? @relation(fields: [stationId], references: [id])
+  route       Route?   @relation(fields: [routeId], references: [id])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum StationStatus {
+  OPERATIONAL
+  MAINTENANCE
+  CLOSED
+}
+
+enum ScheduleStatus {
+  ON_TIME
+  DELAYED
+  CANCELLED
+}
+
+enum OccurrenceType {
+  DELAY
+  BREAKDOWN
+  OTHER
+}
+
+enum OccurrenceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}

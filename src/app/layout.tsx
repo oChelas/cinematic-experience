@@ -20,6 +20,7 @@ import { Vignette } from '@/components/ui/Vignette';
 import { HUDOverlay } from '@/components/ui/HUDOverlay';
 import { DustParticles } from '@/components/ui/DustParticles';
 import { Navigation } from "@/components/layout/Navigation";
+import { AuthProvider } from '@/context/AuthContext';
 
 export default function RootLayout({
   children,
@@ -32,14 +33,16 @@ export default function RootLayout({
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Preloader />
-        <FilmGrain />
-        <DustParticles />
-        <Vignette />
-        <Navigation />
-        <HUDOverlay />
-        <AmbientSound />
-        {children}
+        <AuthProvider>
+          <Preloader />
+          <FilmGrain />
+          <DustParticles />
+          <Vignette />
+          <Navigation />
+          <HUDOverlay />
+          <AmbientSound />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
